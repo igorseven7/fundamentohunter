@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamento Hunter - Prospecção de Elite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            /* PALETA VERDE MILITAR OTIMIZADA */
+            --primary: #606c38; /* Oliva Clássico */
+            --primary-light: #a3ad73; /* Oliva Claro */
+            --primary-dark: #283618; /* Floresta Profunda */
+            --accent: #dda15e; /* Earth Tone / Bronze */
+            --bg: #0d1109; /* Preto Esverdeado */
+            --surface: #1b2016; /* Superfície Oliva Escura */
+            --text-main: #fefae0; /* Off-white Quente */
+            --text-muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(163, 173, 115, 0.15);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* RESET & BASE */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; }
+
+        /* SCROLL PROGRESS BAR */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 1000;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        /* NAVIGATION DOTS */
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(254, 250, 224, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .dot.active {
+            background: var(--accent);
+            transform: scale(1.5);
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        /* SLIDE WRAPPER */
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 80px;
+            position: relative;
+            overflow: hidden;
+            scroll-snap-align: start;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1200px;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+        }
+
+        .slide.active .slide-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* BACKGROUND ELEMENTS */
+        .blob {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(96, 108, 56, 0.15) 0%, transparent 70%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* COMPONENTS */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(96, 108, 56, 0.2);
+            color: var(--primary-light);
+            border: 1px solid rgba(163, 173, 115, 0.3);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        /* GRID LAYOUTS */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+        /* TYPOGRAPHY SCALE */
+        .hero-title { font-size: clamp(48px, 8vw, 84px); line-height: 1; margin-bottom: 24px; }
+        .section-title { font-size: clamp(32px, 5vw, 48px); margin-bottom: 32px; border-left: 5px solid var(--accent); padding-left: 20px; }
+        .text-gradient { background: linear-gradient(to right, #fefae0, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* LISTS */
+        .check-list { list-style: none; }
+        .check-list li { margin-bottom: 16px; display: flex; align-items: center; gap: 12px; font-size: 18px; color: var(--text-main); }
+        .check-list i { color: var(--accent); font-size: 20px; }
+
+        /* KPI BENTO */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            height: 450px;
+        }
+        .bento-item { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; justify-content: center; }
+        .bento-1 { grid-column: span 2; grid-row: span 2; background: linear-gradient(135deg, rgba(96, 108, 56, 0.15), transparent); border-color: rgba(96, 108, 56, 0.4); }
+        .bento-2 { grid-column: span 2; }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 25px; background: rgba(96, 108, 56, 0.2); color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-size: 14px; }
+        td { padding: 20px; border-bottom: 1px solid var(--glass-border); }
+
+        /* ANIMATIONS */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .float { animation: float 6s ease-in-out infinite; }
+
+        @media (max-width: 1024px) {
+            .slide { padding: 40px; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero-title { font-size: 48px; }
+            .nav-dots { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+
+    <div class="nav-dots">
+        <div class="dot active" onclick="scrollToSlide(0)"></div>
+        <div class="dot" onclick="scrollToSlide(1)"></div>
+        <div class="dot" onclick="scrollToSlide(2)"></div>
+        <div class="dot" onclick="scrollToSlide(3)"></div>
+        <div class="dot" onclick="scrollToSlide(4)"></div>
+        <div class="dot" onclick="scrollToSlide(5)"></div>
+        <div class="dot" onclick="scrollToSlide(6)"></div>
+        <div class="dot" onclick="scrollToSlide(7)"></div>
+    </div>
+
+    <!-- SLIDE 1: INTRO -->
+    <section class="slide active">
+        <div class="blob" style="top: 10%; right: 10%;"></div>
+        <div class="slide-content" style="text-align: center;">
+            <span class="tag">Hunter Squad • BDR & SDR</span>
+            <h1 class="hero-title">Fundamento<br><span class="text-gradient">Hunter</span></h1>
+            <p style="font-size: 24px; color: var(--primary-light); max-width: 700px; margin: 0 auto 40px; font-weight: 300;">
+                Prospecção para quem busca previsibilidade e reuniões reais.
+            </p>
+            <div class="float" style="font-size: 32px; color: var(--accent);">
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: ESCOPO -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2 class="section-title">Diretrizes da <span style="color:var(--accent)">Missão</span></h2>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 25px; color: var(--accent);"><i class="fa-solid fa-crosshairs"></i> Escopo Ativo</h3>
+                    <ul class="check-list">
+                        <li><i class="fa-solid fa-check"></i> Prospecção Ativa (Cold Outreach)</li>
+                        <li><i class="fa-solid fa-check"></i> Filtro de Leads Receptivos</li>
+                        <li><i class="fa-solid fa-check"></i> Qualificação por Fit e Intenção</li>
+                        <li><i class="fa-solid fa-check"></i> Agendamento Direto na Agenda</li>
+                        <li><i class="fa-solid fa-check"></i> Confirmação e Garantia de Presença</li>
+                    </ul>
+                </div>
+                <div style="padding-left: 20px;">
+                    <h3 style="color: var(--primary-light); margin-bottom: 20px;">Área de Encerramento</h3>
+                    <p style="color: var(--primary-light); line-height: 1.8; opacity: 0.8;">
+                        Nossa operação entrega a oportunidade pronta para o seu time de vendas. Não entramos em diagnóstico técnico, negociações ou assinaturas. 
+                        <br><br>
+                        <strong>Nós caçamos a oportunidade, você fecha o negócio.</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: MÉTODO -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2 class="section-title">O Método <span style="color:var(--accent)">Tático</span></h2>
+            <div class="grid-3">
+                <div class="glass-card" style="text-align: center; border-bottom: 4px solid var(--accent);">
+                    <div style="font-size: 40px; color: var(--accent); margin-bottom: 20px;"><i class="fa-solid fa-map"></i></div>
+                    <h4 style="color: #fff;">01. Inteligência</h4>
+                    <p style="font-size: 14px; margin-top: 15px; color: var(--primary-light);">Criação do ICP e mapeamento tático de 100 empresas alvo.</p>
+                </div>
+                <div class="glass-card" style="text-align: center; border-bottom: 4px solid var(--accent);">
+                    <div style="font-size: 40px; color: var(--accent); margin-bottom: 20px;"><i class="fa-solid fa-phone-volume"></i></div>
+                    <h4 style="color: #fff;">02. Execução</h4>
+                    <p style="font-size: 14px; margin-top: 15px; color: var(--primary-light);">Abordagem humana via telefone. Foco total no tomador de decisão.</p>
+                </div>
+                <div class="glass-card" style="text-align: center; border-bottom: 4px solid var(--accent);">
+                    <div style="font-size: 40px; color: var(--accent); margin-bottom: 20px;"><i class="fa-solid fa-calendar-check"></i></div>
+                    <h4 style="color: #fff;">03. Resultado</h4>
+                    <p style="font-size: 14px; margin-top: 15px; color: var(--primary-light);">Reunião agendada e confirmada. 70% de taxa de realização.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 4: ENTREGÁVEIS -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2 class="section-title">Entregáveis e <span style="color:var(--accent)">Ativos</span></h2>
+            <div class="glass-card" style="padding: 0; overflow: hidden;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fase</th>
+                            <th>Ação</th>
+                            <th>Entregável</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>01. ICP</strong></td>
+                            <td>Perfil de Cliente Ideal</td>
+                            <td style="color: var(--accent);">Documento Validado</td>
+                        </tr>
+                        <tr>
+                            <td><strong>02. Leads</strong></td>
+                            <td>Mineração Manual</td>
+                            <td style="color: var(--accent);">Lista de 100 Contatos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>03. Qualificação</strong></td>
+                            <td>Status Real por Lead</td>
+                            <td style="color: var(--accent);">Relatório de Fit/Status</td>
+                        </tr>
+                        <tr>
+                            <td><strong>04. Agenda</strong></td>
+                            <td>Reuniões Marcadas</td>
+                            <td style="color: var(--accent);">Agenda Preenchida</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 5: PERFORMANCE -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2 class="section-title">Metas de <span style="color:var(--accent)">Performance</span></h2>
+            <div class="bento-grid">
+                <div class="bento-item bento-1">
+                    <span class="tag">Métrica Mensal</span>
+                    <div style="font-size: 80px; font-weight: 800; color: var(--accent); line-height: 1;">20</div>
+                    <p style="font-size: 24px; font-weight: 600; color: #fff;">Agendamentos</p>
+                    <p style="color: var(--primary-light); margin-top: 10px;">Volume estratégico para manter seu pipeline aquecido.</p>
+                </div>
+                <div class="bento-item bento-2">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-size: 14px; color: var(--primary-light);">Taxa de Comparecimento</p>
+                            <h4 style="font-size: 32px; color: #fff;">70% Mínimo</h4>
+                        </div>
+                        <i class="fa-solid fa-user-check" style="font-size: 40px; color: var(--accent);"></i>
+                    </div>
+                </div>
+                <div class="bento-item">
+                    <h4 style="font-size: 28px; color: #fff;">15</h4>
+                    <p style="font-size: 12px; color: var(--primary-light);">Realizações efetivas<br>esperadas no mês.</p>
+                </div>
+                <div class="bento-item">
+                    <h4 style="font-size: 28px; color: #fff;">01</h4>
+                    <p style="font-size: 12px; color: var(--primary-light);">Novo agendamento<br>por dia de operação.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 6: CENÁRIOS -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2 class="section-title">Cenários de <span style="color:var(--accent)">Investimento</span></h2>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <h3 style="color: #fff; margin-bottom: 20px;"><i class="fa-solid fa-shield"></i> Proteção de Ativo</h3>
+                    <p style="font-size: 16px; color: var(--primary-light);">No cenário pessimista, você retém todo o trabalho de inteligência:</p>
+                    <ul class="check-list" style="margin-top: 20px;">
+                        <li>• Banco de dados com 100 leads</li>
+                        <li>• Telefones e decisores mapeados</li>
+                        <li>• Feedback real do seu mercado</li>
+                    </ul>
+                </div>
+                <div class="glass-card" style="border: 1px solid var(--accent); background: rgba(221, 161, 94, 0.05);">
+                    <h3 style="color: var(--accent); margin-bottom: 20px;"><i class="fa-solid fa-trophy"></i> Sucesso Comercial</h3>
+                    <p style="font-size: 16px; color: var(--primary-light);">O cenário realista com foco em fechamentos:</p>
+                    <ul class="check-list" style="margin-top: 20px;">
+                        <li>• 15 a 20 reuniões executadas</li>
+                        <li>• 1 a 2 novos clientes fechados</li>
+                        <li>• Pipeline pronto para escala</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 7: DIFERENCIAL -->
+    <section class="slide">
+        <div class="slide-content">
+            <h2 class="section-title">O Diferencial <span style="color:var(--accent)">Hunter</span></h2>
+            <div class="grid-3">
+                <div style="padding: 20px; border-top: 2px solid var(--primary);">
+                    <i class="fa-solid fa-users-gear" style="font-size: 40px; color: var(--accent); margin-bottom: 20px;"></i>
+                    <h4 style="color: #fff;">Foco Humano</h4>
+                    <p style="font-size: 14px; color: var(--primary-light); margin-top: 10px;">Abordagens por voz que constroem autoridade e quebram barreiras que o e-mail não consegue.</p>
+                </div>
+                <div style="padding: 20px; border-top: 2px solid var(--primary);">
+                    <i class="fa-solid fa-list-check" style="font-size: 40px; color: var(--accent); margin-bottom: 20px;"></i>
+                    <h4 style="color: #fff;">Lista Proprietária</h4>
+                    <p style="font-size: 14px; color: var(--primary-light); margin-top: 10px;">Não usamos listas frias compradas. Mineramos cada lead individualmente conforme o ICP.</p>
+                </div>
+                <div style="padding: 20px; border-top: 2px solid var(--primary);">
+                    <i class="fa-solid fa-chart-pie" style="font-size: 40px; color: var(--accent); margin-bottom: 20px;"></i>
+                    <h4 style="color: #fff;">KPI de Realização</h4>
+                    <p style="font-size: 14px; color: var(--primary-light); margin-top: 10px;">Nosso sucesso é medido pela reunião que acontece, não apenas pela que é marcada.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 8: FECHAMENTO -->
+    <section class="slide">
+        <div class="slide-content" style="text-align: center;">
+            <h2 class="hero-title">Operação <span class="text-gradient">Hunter</span></h2>
+            <div class="glass-card" style="max-width: 500px; margin: 0 auto 40px; border-color: var(--accent);">
+                <p style="font-size: 18px; color: var(--primary-light); margin-bottom: 10px;">Investimento Mensal</p>
+                <h3 style="font-size: 56px; color: #fff;">R$ 2.400</h3>
+                <p style="color: var(--accent); font-weight: 600; font-size: 20px;">ou R$ 700 / semana</p>
+                <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--glass-border);">
+                <p style="font-size: 14px; color: var(--primary-light);">Full-time: 5 dias por semana dedicada.</p>
+            </div>
+            <p style="font-size: 24px; font-weight: 500; color: #fff;">Pronto para iniciar as Vendas?</p>
+            <p style="margin-top: 20px; color: var(--accent); font-family: monospace; font-size: 18px;">carvalhosa17@gmail.com</p>
+        </div>
+    </section>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        const progressBar = document.getElementById('progress-bar');
+
+        const updatePresentation = () => {
+            const scrollPos = window.scrollY;
+            const height = window.innerHeight;
+            const totalHeight = document.body.scrollHeight - height;
+            
+            const progress = (scrollPos / totalHeight) * 100;
+            progressBar.style.width = progress + '%';
+
+            slides.forEach((slide, index) => {
+                const rect = slide.getBoundingClientRect();
+                if (rect.top >= -height / 2 && rect.top <= height / 2) {
+                    slide.classList.add('active');
+                    dots.forEach(d => d.classList.remove('active'));
+                    dots[index].classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+        };
+
+        const scrollToSlide = (index) => {
+            window.scrollTo({
+                top: index * window.innerHeight,
+                behavior: 'smooth'
+            });
+        };
+
+        window.addEventListener('scroll', updatePresentation);
+        window.addEventListener('resize', updatePresentation);
+        updatePresentation();
+    </script>
+</body>
+</html>
